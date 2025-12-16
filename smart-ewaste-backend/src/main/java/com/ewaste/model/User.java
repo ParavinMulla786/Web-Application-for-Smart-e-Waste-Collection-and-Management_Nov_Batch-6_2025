@@ -76,6 +76,12 @@ public class User {
     private String address;
 
     /**
+     * User's avatar (optional)
+     * Emoji or character representing the user's profile picture
+     */
+    private String avatar;
+
+    /**
      * Email verification token
      * Generated during registration, used to verify email and set password
      */

@@ -387,7 +387,7 @@ const SchedulePickup = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="remarks">Additional Remarks (Optional)</label>
+              <label htmlFor="remarks">Additional Remarks</label>
               <textarea
                 id="remarks"
                 name="remarks"
@@ -399,7 +399,7 @@ const SchedulePickup = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="images">Device Images (Optional)</label>
+              <label htmlFor="images">Device Images <span className="required">*</span></label>
               <input
                 type="file"
                 id="images"

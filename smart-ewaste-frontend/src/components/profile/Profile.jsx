@@ -19,15 +19,37 @@ const Profile = () => {
   const navigate = useNavigate();
   const { user: authUser, logout } = useAuth();
 
+  // Available avatars
+  const avatarOptions = [
+    { id: 1, emoji: '👨‍💼', name: 'Professional' },
+    { id: 2, emoji: '👩‍💼', name: 'Business Woman' },
+    { id: 3, emoji: '👨‍🔬', name: 'Scientist' },
+    { id: 4, emoji: '👩‍🔬', name: 'Researcher' },
+    { id: 5, emoji: '👨‍💻', name: 'Developer' },
+    { id: 6, emoji: '👩‍💻', name: 'Programmer' },
+    { id: 7, emoji: '👨‍🎓', name: 'Student' },
+    { id: 8, emoji: '👩‍🎓', name: 'Graduate' },
+    { id: 9, emoji: '🧑‍💼', name: 'Manager' },
+    { id: 10, emoji: '👤', name: 'Default' },
+    { id: 11, emoji: '🌟', name: 'Star' },
+    { id: 12, emoji: '🎯', name: 'Target' },
+    { id: 13, emoji: '🚀', name: 'Rocket' },
+    { id: 14, emoji: '💚', name: 'Heart' },
+    { id: 15, emoji: '🌱', name: 'Plant' },
+    { id: 16, emoji: '♻️', name: 'Recycle' }
+  ];
+
   // Profile state
   const [user, setUser] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
   
   // Form state (for editing)
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
     address: '',
+    avatar: '',
   });
 
   // UI state
@@ -56,6 +78,7 @@ const Profile = () => {
         name: response.data.name || '',
         phone: response.data.phone || '',
         address: response.data.address || '',
+        avatar: response.data.avatar || '',
       });
       
       setLoading(false);
@@ -138,10 +161,50 @@ const Profile = () => {
       name: user.name || '',
       phone: user.phone || '',
       address: user.address || '',
+      avatar: user.avatar || '',
     });
     setIsEditing(false);
+    setShowAvatarPicker(false);
     setError('');
     setSuccess('');
+  };
+
+  /**
+   * Handle avatar selection
+   */
+  const handleAvatarSelect = async (avatarEmoji) => {
+    setFormData({
+      ...formData,
+      avatar: avatarEmoji,
+    });
+    setShowAvatarPicker(false);
+    
+    // Auto-save avatar selection
+    try {
+      const response = await api.put('/user/update', {
+        ...formData,
+        avatar: avatarEmoji,
+      });
+      setUser(response.data);
+      setSuccess('Avatar updated successfully!');
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err) {
+      setError('Failed to update avatar');
+      setTimeout(() => setError(''), 3000);
+    }
+  };
+
+  /**
+   * Get current avatar display
+   */
+  const getCurrentAvatar = () => {
+    // Prioritize user.avatar (saved data) over formData.avatar (editing state)
+    const avatar = user?.avatar || formData.avatar;
+    if (avatar) {
+      return avatar;
+    }
+    // Fallback to first letter of name
+    return user?.name?.charAt(0).toUpperCase() || '?';
   };
 
   /**
@@ -176,116 +239,194 @@ const Profile = () => {
     <div className="profile-page">
       <Navbar />
       <div className="profile-container">
-        <div className="profile-card">
-          <div className="profile-header">
-            <h2>My Profile</h2>
+        <div className="profile-content-wrapper">
+          {/* Page Header */}
+          <div className="profile-page-header">
+            <div>
+              <h1 className="profile-page-title">Profile</h1>
+              <p className="profile-page-subtitle">View all your profile details here.</p>
+            </div>
           </div>
 
-        {error && <div className="error-message">{error}</div>}
-        {success && <div className="success-message">{success}</div>}
+          {error && <div className="error-message">{error}</div>}
+          {success && <div className="success-message">{success}</div>}
 
-        {!isEditing ? (
-          // View Mode
-          <div className="profile-view">
-            <div className="profile-field">
-              <label>Name:</label>
-              <p>{user.name}</p>
+          {/* Profile Grid Layout */}
+          <div className="profile-grid">
+            {/* Left Section - Profile Card */}
+            <div className="profile-left-section">
+              <div className="profile-avatar-section">
+                <div className="profile-avatar-frame">
+                  <div className="profile-avatar">
+                    <span className="avatar-text">{getCurrentAvatar()}</span>
+                  </div>
+                  <button 
+                    className="change-avatar-btn" 
+                    onClick={() => setShowAvatarPicker(true)}
+                    title="Change Avatar"
+                  >
+                    📷
+                  </button>
+                </div>
+                
+                <h2 className="profile-name">{user.name}</h2>
+                <p className="profile-status">Verified User</p>
+              </div>
             </div>
 
-            <div className="profile-field">
-              <label>Email:</label>
-              <p>{user.email}</p>
-            </div>
+            {/* Right Section - Bio & Details */}
+            <div className="profile-right-section">
+              <div className="profile-details-card">
+                <div className="profile-details-header">
+                  <h3>Bio & other details</h3>
+                  {!isEditing ? (
+                    <button onClick={() => setIsEditing(true)} className="edit-icon-btn" title="Edit Profile">
+                      ✏️
+                    </button>
+                  ) : null}
+                </div>
 
-            <div className="profile-field">
-              <label>Phone:</label>
-              <p>{user.phone}</p>
-            </div>
+                {!isEditing ? (
+                  // View Mode
+                  <div className="profile-details-grid">
+                    <div className="profile-detail-item">
+                      <label>Email Address</label>
+                      <p>{user.email}</p>
+                    </div>
 
-            <div className="profile-field">
-              <label>Address:</label>
-              <p>{user.address || 'Not provided'}</p>
-            </div>
+                    <div className="profile-detail-item">
+                      <label>Phone Number</label>
+                      <p>{user.phone}</p>
+                    </div>
 
-            <button
-              onClick={() => setIsEditing(true)}
-              className="edit-button"
-            >
-              Edit Profile
-            </button>
+                    <div className="profile-detail-item full-width">
+                      <label>Address</label>
+                      <p>{user.address || 'Not provided'}</p>
+                    </div>
+
+                    <div className="profile-detail-item">
+                      <label>Member Since</label>
+                      <p>{new Date(user.createdAt || Date.now()).toLocaleDateString('en-US', { 
+                        month: 'long', 
+                        year: 'numeric' 
+                      })}</p>
+                    </div>
+
+                    <div className="profile-detail-item">
+                      <label>Account Status</label>
+                      <div className="status-badge active">
+                        <span className="status-dot"></span>
+                        Active
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  // Edit Mode
+                  <form onSubmit={handleSubmit} className="profile-edit-form">
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label htmlFor="name">Name *</label>
+                        <input
+                          type="text"
+                          id="name"
+                          name="name"
+                          value={formData.name}
+                          onChange={handleChange}
+                          placeholder="Enter your name"
+                          required
+                        />
+                      </div>
+
+                      <div className="form-group">
+                        <label htmlFor="phone">Phone *</label>
+                        <input
+                          type="tel"
+                          id="phone"
+                          name="phone"
+                          value={formData.phone}
+                          onChange={handleChange}
+                          placeholder="Enter your phone number"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-group">
+                      <label htmlFor="email">Email (Cannot be changed)</label>
+                      <input
+                        type="email"
+                        value={user.email}
+                        disabled
+                        className="disabled-input"
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label htmlFor="address">Address</label>
+                      <textarea
+                        id="address"
+                        name="address"
+                        value={formData.address}
+                        onChange={handleChange}
+                        placeholder="Enter your complete address"
+                        rows="3"
+                      />
+                    </div>
+
+                    <div className="form-actions">
+                      <button
+                        type="submit"
+                        className="save-button"
+                        disabled={updating}
+                      >
+                        {updating ? 'Saving...' : 'Save Changes'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCancel}
+                        className="cancel-button"
+                        disabled={updating}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
           </div>
-        ) : (
-          // Edit Mode
-          <form onSubmit={handleSubmit} className="profile-form">
-            <div className="form-group">
-              <label htmlFor="name">Name *</label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="Enter your name"
-                required
-              />
-            </div>
+        </div>
+      </div>
 
-            <div className="form-group">
-              <label htmlFor="email">Email (Cannot be changed)</label>
-              <input
-                type="email"
-                value={user.email}
-                disabled
-                className="disabled-input"
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="phone">Phone *</label>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="Enter your phone number"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="address">Address</label>
-              <textarea
-                id="address"
-                name="address"
-                value={formData.address}
-                onChange={handleChange}
-                placeholder="Enter your address"
-                rows="3"
-              />
-            </div>
-
-            <div className="form-actions">
-              <button
-                type="submit"
-                className="save-button"
-                disabled={updating}
+      {/* Avatar Picker Modal - Centered on Screen */}
+      {showAvatarPicker && (
+        <>
+          <div className="avatar-picker-overlay" onClick={() => setShowAvatarPicker(false)}></div>
+          <div className="avatar-picker-modal-centered">
+            <div className="avatar-picker-header">
+              <h4>Choose Your Avatar</h4>
+              <button 
+                className="close-picker-btn"
+                onClick={() => setShowAvatarPicker(false)}
               >
-                {updating ? 'Saving...' : 'Save Changes'}
-              </button>
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="cancel-button"
-                disabled={updating}
-              >
-                Cancel
+                ✕
               </button>
             </div>
-          </form>
-        )}
-      </div>
-      </div>
+            <div className="avatar-options-grid">
+              {avatarOptions.map((option) => (
+                <button
+                  key={option.id}
+                  className={`avatar-option ${formData.avatar === option.emoji ? 'selected' : ''}`}
+                  onClick={() => handleAvatarSelect(option.emoji)}
+                  title={option.name}
+                >
+                  <span className="avatar-option-emoji">{option.emoji}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };

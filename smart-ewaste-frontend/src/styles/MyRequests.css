@@ -2,7 +2,7 @@
 
 .my-requests-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #2C3E50;
 }
 
 .my-requests-container {
@@ -19,9 +19,11 @@
 }
 
 .my-requests-header h1 {
-  color: white;
+  color: #FFFFFF;
   font-size: 2rem;
   margin: 0;
+  text-shadow: 0 0 20px rgba(168, 197, 216, 0.5);
+  letter-spacing: 1px;
 }
 
 .btn {
@@ -37,13 +39,14 @@
 }
 
 .btn-primary {
-  background: white;
-  color: #667eea;
+  background: linear-gradient(135deg, #E8DCC8, #A8C5D8);
+  color: #2C3E50;
+  box-shadow: 0 4px 15px rgba(232, 220, 200, 0.3);
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(255, 255, 255, 0.3);
+  box-shadow: 0 6px 20px rgba(232, 220, 200, 0.5), 0 0 20px rgba(232, 220, 200, 0.3);
 }
 
 .alert {
@@ -68,10 +71,11 @@
 }
 
 .empty-state {
-  background: white;
+  background: #6C8DAA;
   border-radius: 12px;
   padding: 4rem 2rem;
   text-align: center;
+  border: 1px solid #A8C5D8;
 }
 
 .empty-icon {
@@ -80,12 +84,13 @@
 }
 
 .empty-state h2 {
-  color: #2c3e50;
+  color: #FFFFFF;
   margin-bottom: 0.5rem;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
 }
 
 .empty-state p {
-  color: #7f8c8d;
+  color: #E8DCC8;
   margin-bottom: 2rem;
 }
 
@@ -96,30 +101,33 @@
 }
 
 .request-card {
-  background: white;
+  background: #6C8DAA;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
   transition: transform 0.3s, box-shadow 0.3s;
+  border: 1px solid #A8C5D8;
 }
 
 .request-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 25px rgba(168, 197, 216, 0.3), 0 0 20px rgba(168, 197, 216, 0.2);
 }
 
 .request-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #2C3E50 0%, #3d5266 100%);
   padding: 1rem 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  border-bottom: 2px solid #A8C5D8;
 }
 
 .request-id {
-  color: white;
+  color: #E8DCC8;
   font-weight: 600;
   font-size: 0.9rem;
+  text-shadow: 0 0 5px rgba(232, 220, 200, 0.3);
 }
 
 .status-badge {
@@ -128,31 +136,32 @@
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
-.status-pending {
-  background: #fff3cd;
-  color: #856404;
+.status-on-hold {
+  background: linear-gradient(135deg, #ffc107, #ff9800);
+  color: #000000;
 }
 
 .status-new {
-  background: #d4edda;
-  color: #155724;
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  color: #FFFFFF;
 }
 
 .status-progress {
-  background: #cce5ff;
-  color: #004085;
+  background: linear-gradient(135deg, #2196F3, #1976D2);
+  color: #FFFFFF;
 }
 
 .status-completed {
-  background: #d1ecf1;
-  color: #0c5460;
+  background: linear-gradient(135deg, #00bcd4, #0097a7);
+  color: #FFFFFF;
 }
 
 .status-rejected {
-  background: #f8d7da;
-  color: #721c24;
+  background: linear-gradient(135deg, #f44336, #d32f2f);
+  color: #FFFFFF;
 }
 
 .request-body {
@@ -169,29 +178,29 @@
 
 .request-detail label {
   font-weight: 600;
-  color: #7f8c8d;
+  color: #A8C5D8;
 }
 
 .request-detail span {
-  color: #2c3e50;
+  color: #FFFFFF;
 }
 
 .admin-notes {
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid #e9ecef;
+  border-top: 1px solid #A8C5D8;
 }
 
 .admin-notes label {
-  color: #667eea;
+  color: #E8DCC8;
 }
 
 .request-footer {
   padding: 1rem 1.5rem;
-  background: #f8f9fa;
-  border-top: 1px solid #e9ecef;
+  background: #2C3E50;
+  border-top: 1px solid #A8C5D8;
   font-size: 0.85rem;
-  color: #7f8c8d;
+  color: #A8C5D8;
 }
 
 .request-updated {

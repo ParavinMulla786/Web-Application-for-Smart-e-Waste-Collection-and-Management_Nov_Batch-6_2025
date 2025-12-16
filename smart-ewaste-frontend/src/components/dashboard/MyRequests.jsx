@@ -32,7 +32,7 @@ const MyRequests = () => {
 
   const getStatusClass = (status) => {
     const statusMap = {
-      'PENDING': 'status-pending',
+      'ON_HOLD': 'status-on-hold',
       'NEW': 'status-new',
       'IN_PROGRESS': 'status-progress',
       'RESOLVED': 'status-completed',
@@ -43,7 +43,7 @@ const MyRequests = () => {
 
   const getStatusText = (status) => {
     const textMap = {
-      'PENDING': 'Pending Review',
+      'ON_HOLD': 'On Hold',
       'NEW': 'Approved',
       'IN_PROGRESS': 'In Progress',
       'RESOLVED': 'Completed',

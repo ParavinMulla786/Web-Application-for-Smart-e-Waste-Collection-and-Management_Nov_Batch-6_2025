@@ -53,11 +53,6 @@ const Navbar = () => {
             My Requests
           </Link>
           
-          <Link to="/track-pickup" className={isActive('/track-pickup')}>
-            <span className="nav-icon">🗺️</span>
-            Track
-          </Link>
-          
           <Link to="/profile" className={isActive('/profile')}>
             <span className="nav-icon">👤</span>
             Profile

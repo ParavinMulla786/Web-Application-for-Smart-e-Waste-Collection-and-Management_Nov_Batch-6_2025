@@ -2,16 +2,17 @@
 
 .schedule-pickup-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #2C3E50 0%, #1a252f 100%);
 }
 
 .schedule-pickup-container {
   max-width: 800px;
   margin: 2rem auto;
   padding: 2rem;
-  background: white;
+  background: #6C8DAA;
   border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  border: 1px solid #A8C5D8;
 }
 
 .schedule-pickup-header {
@@ -20,12 +21,13 @@
 }
 
 .schedule-pickup-header h1 {
-  color: #2c3e50;
+  color: #FFFFFF;
   margin-bottom: 0.5rem;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
 }
 
 .schedule-pickup-header p {
-  color: #7f8c8d;
+  color: #E8DCC8;
 }
 
 .pickup-form {
@@ -35,17 +37,19 @@
 }
 
 .form-section {
-  background: #f8f9fa;
+  background: #2C3E50;
   padding: 1.5rem;
   border-radius: 8px;
+  border: 1px solid #A8C5D8;
 }
 
 .form-section h2 {
-  color: #2c3e50;
+  color: #FFFFFF;
   margin-bottom: 1.5rem;
   font-size: 1.25rem;
-  border-bottom: 2px solid #667eea;
+  border-bottom: 2px solid #A8C5D8;
   padding-bottom: 0.5rem;
+  text-shadow: 0 0 10px rgba(168, 197, 216, 0.3);
 }
 
 .form-row {
@@ -63,46 +67,49 @@
 
 .form-group label {
   font-weight: 600;
-  color: #2c3e50;
+  color: #E8DCC8;
   margin-bottom: 0.5rem;
 }
 
 .required {
-  color: #e74c3c;
+  color: #ff6b6b;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
   padding: 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid #A8C5D8;
   border-radius: 6px;
   font-size: 1rem;
-  transition: border-color 0.3s;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  background: #3d5266;
+  color: #FFFFFF;
 }
 
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  border-color: #A8C5D8;
+  box-shadow: 0 0 0 3px rgba(168, 197, 216, 0.2), 0 0 15px rgba(168, 197, 216, 0.3);
 }
 
 .form-help {
   display: block;
   margin-top: 0.5rem;
-  color: #7f8c8d;
+  color: #A8C5D8;
   font-size: 0.875rem;
 }
 
 .image-preview {
   margin-top: 0.5rem;
   padding: 0.75rem;
-  background: #e8f5e9;
+  background: #3d5266;
   border-radius: 4px;
-  color: #2e7d32;
+  color: #E8DCC8;
   font-size: 0.875rem;
+  border: 1px solid #A8C5D8;
 }
 
 .form-actions {
@@ -110,7 +117,7 @@
   justify-content: flex-end;
   gap: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid #A8C5D8;
 }
 
 .btn {
@@ -124,22 +131,23 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: linear-gradient(135deg, #E8DCC8 0%, #d4c8b2 100%);
+  color: #2C3E50;
 }
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 5px 15px rgba(232, 220, 200, 0.4), 0 0 20px rgba(232, 220, 200, 0.2);
 }
 
 .btn-secondary {
-  background: #ecf0f1;
-  color: #2c3e50;
+  background: #6C8DAA;
+  color: #FFFFFF;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #bdc3c7;
+  background: #5a7691;
+  box-shadow: 0 0 15px rgba(108, 141, 170, 0.3);
 }
 
 .btn:disabled {
@@ -155,15 +163,15 @@
 }
 
 .alert-error {
-  background: #fee;
-  color: #c00;
-  border: 1px solid #fcc;
+  background: #2C3E50;
+  color: #ff6b6b;
+  border: 1px solid #ff6b6b;
 }
 
 .alert-success {
-  background: #efe;
-  color: #060;
-  border: 1px solid #cfc;
+  background: #2C3E50;
+  color: #51cf66;
+  border: 1px solid #51cf66;
 }
 
 @keyframes slideIn {
@@ -209,21 +217,21 @@
 .map-container {
   margin: 1rem 0;
   padding: 1rem;
-  background: #f8f9fa;
+  background: #3d5266;
   border-radius: 8px;
-  border: 2px solid #ddd;
+  border: 2px solid #A8C5D8;
 }
 
 .map-hint {
   font-size: 0.9rem;
-  color: #667eea;
+  color: #E8DCC8;
   margin: 0.5rem 0;
   font-style: italic;
 }
 
 .coordinates {
   font-size: 0.85rem;
-  color: #7f8c8d;
+  color: #A8C5D8;
   font-family: 'Courier New', monospace;
   margin: 0.5rem 0 0;
 }

@@ -47,16 +47,28 @@ public class UserResponse {
     private String address;
 
     /**
+     * User's avatar
+     */
+    private String avatar;
+
+    /**
+     * User's created date
+     */
+    private java.time.LocalDateTime createdAt;
+
+    /**
      * Constructor from User entity
      * Excludes password for security
      */
     public static UserResponse fromUser(com.ewaste.model.User user) {
-        return new UserResponse(
-            user.getId(),
-            user.getName(),
-            user.getEmail(),
-            user.getPhone(),
-            user.getAddress()
-        );
+        UserResponse response = new UserResponse();
+        response.setId(user.getId());
+        response.setName(user.getName());
+        response.setEmail(user.getEmail());
+        response.setPhone(user.getPhone());
+        response.setAddress(user.getAddress());
+        response.setAvatar(user.getAvatar());
+        response.setCreatedAt(user.getCreatedAt());
+        return response;
     }
 }

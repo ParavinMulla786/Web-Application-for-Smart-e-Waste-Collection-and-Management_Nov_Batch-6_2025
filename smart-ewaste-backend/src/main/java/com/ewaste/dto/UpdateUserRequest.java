@@ -38,4 +38,10 @@ public class UpdateUserRequest {
      * Updated address (optional)
      */
     private String address;
+
+    /**
+     * Updated avatar (optional)
+     * Emoji or character representing profile picture
+     */
+    private String avatar;
 }

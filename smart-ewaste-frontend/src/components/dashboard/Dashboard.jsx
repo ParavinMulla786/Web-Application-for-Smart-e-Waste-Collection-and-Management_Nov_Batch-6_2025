@@ -4,49 +4,107 @@
  * Main dashboard for logged-in users showing:
  * - Statistics (total pickups, pending, completed, etc.)
  * - Recent pickup requests activity
- * - Quick actions (schedule pickup, view requests, track)
+ * - Quick actions (schedule pickup, view requests)
  */
 
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from './Navbar';
+import api from '../../services/api';
 import '../../styles/Dashboard.css';
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
     totalPickups: 0,
-    pendingPickups: 0,
+    onHoldPickups: 0,
     inProgress: 0,
     completedPickups: 0
   });
 
   const [recentActivity, setRecentActivity] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // TODO: Fetch user statistics from API
-    // For now, starting with zero data
-    setStats({
-      totalPickups: 0,
-      pendingPickups: 0,
-      inProgress: 0,
-      completedPickups: 0
-    });
+    fetchUserRequests();
   }, []);
+
+  const fetchUserRequests = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get('/user/pickup-requests');
+      const requests = response.data;
+      
+      // Calculate statistics based on request statuses
+      const calculatedStats = {
+        totalPickups: requests.length,
+        onHoldPickups: requests.filter(req => req.status === 'ON_HOLD').length,
+        inProgress: requests.filter(req => req.status === 'IN_PROGRESS' || req.status === 'NEW').length,
+        completedPickups: requests.filter(req => req.status === 'RESOLVED').length
+      };
+      
+      setStats(calculatedStats);
+      
+      // Set recent activity (show latest 5 requests)
+      const recentRequests = requests
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 5)
+        .map(request => ({
+          id: request.id,
+          type: `${request.deviceType} - ${request.brand}`,
+          date: new Date(request.createdAt).toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          }),
+          status: request.status.toLowerCase().replace('_', '-'),
+          icon: getDeviceIcon(request.deviceType)
+        }));
+      
+      setRecentActivity(recentRequests);
+    } catch (error) {
+      console.error('Failed to fetch user requests:', error);
+      // Keep stats at zero on error
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getDeviceIcon = (deviceType) => {
+    const iconMap = {
+      'Laptop': '💻',
+      'Desktop': '🖥️',
+      'Mobile Phone': '📱',
+      'Tablet': '📱',
+      'Monitor': '🖥️',
+      'Keyboard': '⌨️',
+      'Mouse': '🖱️',
+      'Printer': '🖨️',
+      'Other': '📦'
+    };
+    return iconMap[deviceType] || '📦';
+  };
 
   const getStatusClass = (status) => {
     switch(status) {
-      case 'pending': return 'status-pending';
-      case 'in-progress': return 'status-progress';
-      case 'completed': return 'status-completed';
+      case 'on-hold': return 'status-on-hold';
+      case 'in-progress': 
+      case 'new': 
+        return 'status-progress';
+      case 'resolved': 
+      case 'completed': 
+        return 'status-completed';
+      case 'rejected': return 'status-rejected';
       default: return '';
     }
   };
 
   const getStatusText = (status) => {
     switch(status) {
-      case 'pending': return 'Pending';
+      case 'on-hold': return 'On Hold';
+      case 'new': return 'Approved';
       case 'in-progress': return 'In Progress';
-      case 'completed': return 'Completed';
+      case 'resolved': return 'Completed';
+      case 'rejected': return 'Rejected';
       default: return status;
     }
   };
@@ -73,13 +131,13 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <div className="stat-card stat-pending">
+          <div className="stat-card stat-on-hold">
             <div className="stat-icon-wrapper stat-icon-yellow">
               <span className="stat-icon">⏳</span>
             </div>
             <div className="stat-info">
-              <h3 className="stat-number">{stats.pendingPickups}</h3>
-              <p className="stat-label">Pending</p>
+              <h3 className="stat-number">{stats.onHoldPickups}</h3>
+              <p className="stat-label">On Hold</p>
             </div>
           </div>
 
@@ -110,7 +168,11 @@ const Dashboard = () => {
           <div className="dashboard-section recent-activity-section">
             <h2 className="section-title">Recent Activity</h2>
             <div className="activity-list">
-              {recentActivity.length > 0 ? (
+              {loading ? (
+                <div className="empty-state">
+                  <p>Loading...</p>
+                </div>
+              ) : recentActivity.length > 0 ? (
                 recentActivity.map((activity) => (
                   <div key={activity.id} className="activity-item">
                     <div className="activity-icon-wrapper">
@@ -147,28 +209,11 @@ const Dashboard = () => {
                 <span className="action-icon">📋</span>
                 <span className="action-text">View All Requests</span>
               </Link>
-              
-              <Link to="/track-pickup" className="action-button action-secondary">
-                <span className="action-icon">📍</span>
-                <span className="action-text">Track Pickup</span>
-              </Link>
 
               <Link to="/recycling-info" className="action-button action-secondary">
                 <span className="action-icon">ℹ️</span>
                 <span className="action-text">Recycling Guidelines</span>
               </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Environmental Impact Section */}
-        <div className="dashboard-section impact-section">
-          <div className="impact-content">
-            <div className="impact-icon">🌍</div>
-            <div className="impact-text">
-              <h3>Your Environmental Impact</h3>
-              <p>You've helped recycle <strong>{stats.completedPickups} devices</strong> so far!</p>
-              <p className="impact-message">Start scheduling pickups to make a positive impact on the environment. Together, we're making the planet cleaner! ♻️</p>
             </div>
           </div>
         </div>

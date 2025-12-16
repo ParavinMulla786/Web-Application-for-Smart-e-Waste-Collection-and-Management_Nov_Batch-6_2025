@@ -202,6 +202,10 @@ public class UserService {
             user.setAddress(request.getAddress());
         }
 
+        if (request.getAvatar() != null) {
+            user.setAvatar(request.getAvatar());
+        }
+
         // Save updated user to MongoDB
         User updatedUser = userRepository.save(user);
 

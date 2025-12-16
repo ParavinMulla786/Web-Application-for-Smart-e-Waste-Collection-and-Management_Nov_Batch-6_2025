@@ -136,13 +136,14 @@ public class AuthController {
                 String token = jwtUtil.generateToken(admin.getEmail());
                 
                 // Create user response for admin
-                UserResponse userResponse = new UserResponse(
-                    admin.getId(),
-                    admin.getName(),
-                    admin.getEmail(),
-                    null, // phone
-                    null  // address
-                );
+                UserResponse userResponse = new UserResponse();
+                userResponse.setId(admin.getId());
+                userResponse.setName(admin.getName());
+                userResponse.setEmail(admin.getEmail());
+                userResponse.setPhone(null);
+                userResponse.setAddress(null);
+                userResponse.setAvatar(null);
+                userResponse.setCreatedAt(admin.getCreatedAt());
                 
                 // Return login response with ADMIN role
                 return ResponseEntity.ok(new AdminLoginResponse(token, userResponse, "ADMIN"));
