@@ -57,6 +57,8 @@ const Profile = () => {
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imagePreview, setImagePreview] = useState(null);
 
   /**
    * Fetch user profile on component mount
@@ -208,6 +210,98 @@ const Profile = () => {
   };
 
   /**
+   * Handle profile image upload
+   */
+  const handleImageUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      setError('Please select an image file');
+      return;
+    }
+
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image size should be less than 5MB');
+      return;
+    }
+
+    setUploadingImage(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      // Create form data
+      const formData = new FormData();
+      formData.append('file', file);
+
+      // Upload to backend
+      const response = await api.post('/files/upload/profile-image', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      if (response.data.success) {
+        // Update user state with new image URL
+        setUser(prev => ({
+          ...prev,
+          profileImageUrl: response.data.imageUrl
+        }));
+        setSuccess('Profile image uploaded successfully!');
+        setTimeout(() => setSuccess(''), 3000);
+      }
+    } catch (err) {
+      if (err.response?.data?.message) {
+        setError(err.response.data.message);
+      } else {
+        setError('Failed to upload image. Please try again.');
+      }
+    } finally {
+      setUploadingImage(false);
+      // Clear file input
+      e.target.value = '';
+    }
+  };
+
+  /**
+   * Handle profile image delete
+   */
+  const handleImageDelete = async () => {
+    if (!window.confirm('Are you sure you want to delete your profile image?')) {
+      return;
+    }
+
+    setUploadingImage(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      const response = await api.delete('/files/delete/profile-image');
+
+      if (response.data.success) {
+        // Update user state
+        setUser(prev => ({
+          ...prev,
+          profileImageUrl: null
+        }));
+        setSuccess('Profile image deleted successfully!');
+        setTimeout(() => setSuccess(''), 3000);
+      }
+    } catch (err) {
+      if (err.response?.data?.message) {
+        setError(err.response.data.message);
+      } else {
+        setError('Failed to delete image. Please try again.');
+      }
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  /**
    * Handle logout
    */
   const handleLogout = () => {
@@ -258,7 +352,15 @@ const Profile = () => {
               <div className="profile-avatar-section">
                 <div className="profile-avatar-frame">
                   <div className="profile-avatar">
-                    <span className="avatar-text">{getCurrentAvatar()}</span>
+                    {user.profileImageUrl ? (
+                      <img 
+                        src={user.profileImageUrl} 
+                        alt="Profile" 
+                        className="profile-image"
+                      />
+                    ) : (
+                      <span className="avatar-text">{getCurrentAvatar()}</span>
+                    )}
                   </div>
                   <button 
                     className="change-avatar-btn" 
@@ -267,6 +369,35 @@ const Profile = () => {
                   >
                     📷
                   </button>
+                </div>
+                
+                {/* Profile Image Upload Section */}
+                <div className="profile-image-upload">
+                  <input
+                    type="file"
+                    id="profileImageInput"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    style={{ display: 'none' }}
+                    disabled={uploadingImage}
+                  />
+                  <label 
+                    htmlFor="profileImageInput" 
+                    className="upload-image-btn"
+                    style={{ opacity: uploadingImage ? 0.6 : 1, cursor: uploadingImage ? 'not-allowed' : 'pointer' }}
+                  >
+                    {uploadingImage ? '⏳ Uploading...' : '📤 Upload Photo'}
+                  </label>
+                  {user.profileImageUrl && (
+                    <button
+                      onClick={handleImageDelete}
+                      className="delete-image-btn"
+                      disabled={uploadingImage}
+                      style={{ opacity: uploadingImage ? 0.6 : 1 }}
+                    >
+                      🗑️ Remove
+                    </button>
+                  )}
                 </div>
                 
                 <h2 className="profile-name">{user.name}</h2>

@@ -82,6 +82,12 @@ public class User {
     private String avatar;
 
     /**
+     * User's profile image URL (optional)
+     * URL of the profile image stored in AWS S3
+     */
+    private String profileImageUrl;
+
+    /**
      * Email verification token
      * Generated during registration, used to verify email and set password
      */

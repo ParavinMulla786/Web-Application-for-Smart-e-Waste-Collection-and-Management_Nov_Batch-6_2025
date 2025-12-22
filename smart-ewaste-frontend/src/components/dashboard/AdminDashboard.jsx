@@ -15,6 +15,21 @@ const AdminDashboard = () => {
   const [success, setSuccess] = useState('');
   const [processingId, setProcessingId] = useState(null);
   
+  // Stats and chart data
+  const [stats, setStats] = useState({
+    totalUsers: 0,
+    pendingRequests: 0,
+    acceptedScheduled: 0,
+    rejected: 0
+  });
+  
+  const [deviceTypeData, setDeviceTypeData] = useState([]);
+  const [statusData, setStatusData] = useState({
+    pending: 0,
+    accepted: 0,
+    rejected: 0
+  });
+  
   // Form states
   const [newAdmin, setNewAdmin] = useState({
     name: '',
@@ -24,6 +39,9 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     loadData();
+    if (activeTab === 'reports') {
+      loadReportsData();
+    }
   }, [activeTab]);
 
   const loadData = async () => {
@@ -45,6 +63,51 @@ const AdminDashboard = () => {
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadReportsData = async () => {
+    setLoading(true);
+    try {
+      const [usersRes, requestsRes] = await Promise.all([
+        api.get('/admin/users'),
+        api.get('/admin/pickup-requests')
+      ]);
+      
+      const allUsers = usersRes.data;
+      const allRequests = requestsRes.data;
+      
+      // Calculate stats
+      setStats({
+        totalUsers: allUsers.length,
+        pendingRequests: allRequests.filter(r => r.status === 'PENDING').length,
+        acceptedScheduled: allRequests.filter(r => r.status === 'NEW' || r.status === 'IN_PROGRESS').length,
+        rejected: allRequests.filter(r => r.status === 'REJECTED').length
+      });
+      
+      // Calculate device type data
+      const deviceCounts = {};
+      allRequests.forEach(req => {
+        const device = req.deviceType || 'Unknown';
+        deviceCounts[device] = (deviceCounts[device] || 0) + 1;
+      });
+      
+      const deviceData = Object.entries(deviceCounts).map(([name, count]) => ({
+        name,
+        count
+      }));
+      setDeviceTypeData(deviceData);
+      
+      // Calculate status data
+      setStatusData({
+        pending: allRequests.filter(r => r.status === 'PENDING').length,
+        accepted: allRequests.filter(r => r.status === 'NEW' || r.status === 'IN_PROGRESS').length,
+        rejected: allRequests.filter(r => r.status === 'REJECTED').length
+      });
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load reports data');
     } finally {
       setLoading(false);
     }
@@ -261,6 +324,12 @@ const AdminDashboard = () => {
             onClick={() => setActiveTab('admins')}
           >
             Admin Management
+          </button>
+          <button 
+            className={activeTab === 'reports' ? 'tab active' : 'tab'}
+            onClick={() => setActiveTab('reports')}
+          >
+            Reports
           </button>
         </div>
 
@@ -538,6 +607,195 @@ const AdminDashboard = () => {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+
+            {activeTab === 'reports' && (
+              <div className="reports-section">
+                <h2>Overview of e-waste management system</h2>
+                
+                {/* Stats Cards */}
+                <div className="stats-grid">
+                  <div className="stat-card stat-card-users">
+                    <div className="stat-icon">👥</div>
+                    <div className="stat-content">
+                      <h3 className="stat-number">{stats.totalUsers}</h3>
+                      <p className="stat-label">Total Users</p>
+                    </div>
+                  </div>
+
+                  <div className="stat-card stat-card-pending">
+                    <div className="stat-icon">⏳</div>
+                    <div className="stat-content">
+                      <h3 className="stat-number">{stats.pendingRequests}</h3>
+                      <p className="stat-label">Pending Requests</p>
+                    </div>
+                  </div>
+
+                  <div className="stat-card stat-card-accepted">
+                    <div className="stat-icon">✅</div>
+                    <div className="stat-content">
+                      <h3 className="stat-number">{stats.acceptedScheduled}</h3>
+                      <p className="stat-label">Accepted/Scheduled</p>
+                    </div>
+                  </div>
+
+                  <div className="stat-card stat-card-rejected">
+                    <div className="stat-icon">❌</div>
+                    <div className="stat-content">
+                      <h3 className="stat-number">{stats.rejected}</h3>
+                      <p className="stat-label">Rejected</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Charts Section */}
+                <div className="charts-container">
+                  {/* Device Type Chart */}
+                  <div className="chart-card">
+                    <h3>Requests by Device Type</h3>
+                    <div className="bar-chart">
+                      {deviceTypeData.length === 0 ? (
+                        <div className="empty-chart">No data available</div>
+                      ) : (
+                        <>
+                          <div className="chart-bars">
+                            {deviceTypeData.map((item, index) => {
+                              const maxCount = Math.max(...deviceTypeData.map(d => d.count));
+                              const heightPercent = (item.count / maxCount) * 100;
+                              return (
+                                <div key={index} className="bar-wrapper">
+                                  <div className="bar-container">
+                                    <div 
+                                      className="bar" 
+                                      style={{ height: `${heightPercent}%` }}
+                                      title={`${item.name}: ${item.count}`}
+                                    >
+                                      <span className="bar-value">{item.count}</span>
+                                    </div>
+                                  </div>
+                                  <div className="bar-label">{item.name}</div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Status Chart */}
+                  <div className="chart-card">
+                    <h3>Requests by Status</h3>
+                    <div className="donut-chart">
+                      {(statusData.pending + statusData.accepted + statusData.rejected) === 0 ? (
+                        <div className="empty-chart">No data available</div>
+                      ) : (
+                        <>
+                          <svg viewBox="0 0 200 200" className="donut-svg">
+                            {(() => {
+                              const total = statusData.pending + statusData.accepted + statusData.rejected;
+                              const pendingPercent = (statusData.pending / total) * 100;
+                              const acceptedPercent = (statusData.accepted / total) * 100;
+                              const rejectedPercent = (statusData.rejected / total) * 100;
+                              
+                              const radius = 80;
+                              const circumference = 2 * Math.PI * radius;
+                              
+                              let offset = 0;
+                              const segments = [];
+                              
+                              // Pending segment
+                              if (statusData.pending > 0) {
+                                const dashArray = `${(pendingPercent / 100) * circumference} ${circumference}`;
+                                segments.push(
+                                  <circle
+                                    key="pending"
+                                    cx="100"
+                                    cy="100"
+                                    r={radius}
+                                    fill="none"
+                                    stroke="#f39c12"
+                                    strokeWidth="30"
+                                    strokeDasharray={dashArray}
+                                    strokeDashoffset={-offset}
+                                    transform="rotate(-90 100 100)"
+                                  />
+                                );
+                                offset += (pendingPercent / 100) * circumference;
+                              }
+                              
+                              // Accepted segment
+                              if (statusData.accepted > 0) {
+                                const dashArray = `${(acceptedPercent / 100) * circumference} ${circumference}`;
+                                segments.push(
+                                  <circle
+                                    key="accepted"
+                                    cx="100"
+                                    cy="100"
+                                    r={radius}
+                                    fill="none"
+                                    stroke="#27ae60"
+                                    strokeWidth="30"
+                                    strokeDasharray={dashArray}
+                                    strokeDashoffset={-offset}
+                                    transform="rotate(-90 100 100)"
+                                  />
+                                );
+                                offset += (acceptedPercent / 100) * circumference;
+                              }
+                              
+                              // Rejected segment
+                              if (statusData.rejected > 0) {
+                                const dashArray = `${(rejectedPercent / 100) * circumference} ${circumference}`;
+                                segments.push(
+                                  <circle
+                                    key="rejected"
+                                    cx="100"
+                                    cy="100"
+                                    r={radius}
+                                    fill="none"
+                                    stroke="#e74c3c"
+                                    strokeWidth="30"
+                                    strokeDasharray={dashArray}
+                                    strokeDashoffset={-offset}
+                                    transform="rotate(-90 100 100)"
+                                  />
+                                );
+                              }
+                              
+                              return segments;
+                            })()}
+                          </svg>
+                          <div className="chart-legend">
+                            <div className="legend-item">
+                              <span className="legend-color" style={{backgroundColor: '#f39c12'}}></span>
+                              <span className="legend-text">Pending ({statusData.pending})</span>
+                            </div>
+                            <div className="legend-item">
+                              <span className="legend-color" style={{backgroundColor: '#27ae60'}}></span>
+                              <span className="legend-text">Accepted ({statusData.accepted})</span>
+                            </div>
+                            <div className="legend-item">
+                              <span className="legend-color" style={{backgroundColor: '#e74c3c'}}></span>
+                              <span className="legend-text">Rejected ({statusData.rejected})</span>
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Recent Pickup Requests */}
+                <div className="recent-requests-section">
+                  <div className="section-header">
+                    <h3>Recent Pickup Requests</h3>
+                    <a href="#" onClick={(e) => { e.preventDefault(); setActiveTab('requests'); }} className="view-all-link">
+                      View All →
+                    </a>
+                  </div>
+                </div>
               </div>
             )}
           </>

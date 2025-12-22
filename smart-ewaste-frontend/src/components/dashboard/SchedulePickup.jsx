@@ -17,6 +17,8 @@ const SchedulePickup = () => {
   const [showMap, setShowMap] = useState(false);
   const [gettingLocation, setGettingLocation] = useState(false);
   const [location, setLocation] = useState({ lat: null, lng: null });
+  const [uploadingImages, setUploadingImages] = useState(false);
+  const [imageFiles, setImageFiles] = useState([]);
   const mapRef = useRef(null);
   const markerRef = useRef(null);
 
@@ -27,6 +29,7 @@ const SchedulePickup = () => {
     condition: '',
     quantity: 1,
     pickupAddress: '',
+    pickupDate: '',
     remarks: '',
     images: []
   });
@@ -59,13 +62,27 @@ const SchedulePickup = () => {
   };
 
   const handleImageUpload = (e) => {
-    // For now, storing image file names
-    // In production, you would upload to a server/cloud storage
     const files = Array.from(e.target.files);
-    const imageNames = files.map(file => file.name);
+    
+    // Validate file types
+    const validFiles = files.filter(file => file.type.startsWith('image/'));
+    if (validFiles.length !== files.length) {
+      setError('Some files were skipped. Only image files are allowed.');
+      setTimeout(() => setError(''), 3000);
+    }
+    
+    // Validate file sizes (5MB max per file)
+    const oversizedFiles = validFiles.filter(file => file.size > 5 * 1024 * 1024);
+    if (oversizedFiles.length > 0) {
+      setError('Some files are too large. Maximum size is 5MB per file.');
+      return;
+    }
+    
+    // Store files for upload during form submission
+    setImageFiles(validFiles);
     setFormData(prev => ({
       ...prev,
-      images: imageNames
+      images: validFiles.map(file => file.name)
     }));
   };
 
@@ -211,7 +228,40 @@ const SchedulePickup = () => {
         throw new Error('Please fill in all required fields');
       }
 
-      await api.post('/user/pickup-requests', formData);
+      let imageUrls = [];
+
+      // Upload images to S3 if any
+      if (imageFiles.length > 0) {
+        setUploadingImages(true);
+        const uploadFormData = new FormData();
+        imageFiles.forEach(file => {
+          uploadFormData.append('files', file);
+        });
+
+        try {
+          const uploadResponse = await api.post('/files/upload/ewaste-images', uploadFormData, {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+            },
+          });
+
+          if (uploadResponse.data.success) {
+            imageUrls = uploadResponse.data.imageUrls;
+          }
+        } catch (uploadErr) {
+          throw new Error('Failed to upload images: ' + (uploadErr.response?.data?.message || uploadErr.message));
+        } finally {
+          setUploadingImages(false);
+        }
+      }
+
+      // Submit form with S3 image URLs
+      const requestData = {
+        ...formData,
+        images: imageUrls
+      };
+
+      await api.post('/user/pickup-requests', requestData);
       
       setSuccess('Pickup request submitted successfully! You will be notified once admin reviews your request.');
       
@@ -223,9 +273,11 @@ const SchedulePickup = () => {
         condition: '',
         quantity: 1,
         pickupAddress: '',
+        pickupDate: '',
         remarks: '',
         images: []
       });
+      setImageFiles([]);
 
       // Redirect to my requests after 2 seconds
       setTimeout(() => {
@@ -387,6 +439,20 @@ const SchedulePickup = () => {
             </div>
 
             <div className="form-group">
+              <label htmlFor="pickupDate">Preferred Pickup Date <span className="required">*</span></label>
+              <input
+                type="datetime-local"
+                id="pickupDate"
+                name="pickupDate"
+                value={formData.pickupDate}
+                onChange={handleChange}
+                min={new Date().toISOString().slice(0, 16)}
+                required
+              />
+              <small className="form-help">Select your preferred date and time for pickup</small>
+            </div>
+
+            <div className="form-group">
               <label htmlFor="remarks">Additional Remarks</label>
               <textarea
                 id="remarks"
@@ -399,7 +465,7 @@ const SchedulePickup = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="images">Device Images <span className="required">*</span></label>
+              <label htmlFor="images">Device Images</label>
               <input
                 type="file"
                 id="images"
@@ -407,11 +473,24 @@ const SchedulePickup = () => {
                 onChange={handleImageUpload}
                 accept="image/*"
                 multiple
+                disabled={loading || uploadingImages}
               />
-              <small className="form-help">Upload photos of the device (optional)</small>
+              <small className="form-help">
+                Upload photos of the device (optional, max 5MB per image)
+              </small>
+              {uploadingImages && (
+                <div className="upload-status">
+                  <span>⏳ Uploading images...</span>
+                </div>
+              )}
               {formData.images.length > 0 && (
                 <div className="image-preview">
-                  <p>Selected files: {formData.images.join(', ')}</p>
+                  <p><strong>Selected files:</strong></p>
+                  <ul>
+                    {formData.images.map((name, index) => (
+                      <li key={index}>🖼️ {name}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </div>

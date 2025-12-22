@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../../services/api';
 import '../../styles/AdminDashboard.css';
 
@@ -427,6 +427,12 @@ const AdminDashboard = () => {
                           </td>
                           <td>
                             <div style={{display: 'flex', flexDirection: 'column', gap: '0.5rem'}}>
+                              <Link 
+                                to={`/admin/request-details/${request.id}`}
+                                className="btn btn-view"
+                              >
+                                👁️ View Details
+                              </Link>
                               {request.status === 'PENDING' ? (
                                 <div style={{display: 'flex', gap: '0.5rem'}}>
                                   <button 

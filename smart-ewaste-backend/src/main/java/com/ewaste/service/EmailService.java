@@ -234,4 +234,97 @@ public class EmailService {
             System.err.println("Failed to send pickup status update email: " + e.getMessage());
         }
     }
+
+    /**
+     * Send email notification when admin changes pickup date
+     * 
+     * @param toEmail User's email
+     * @param userName User's name
+     * @param requestId Request ID
+     * @param deviceType Device type
+     * @param oldDate Original pickup date
+     * @param newDate New pickup date
+     * @param reason Reason for date change
+     */
+    public void sendPickupDateChangeEmail(String toEmail, String userName, String requestId, 
+                                          String deviceType, java.time.LocalDateTime oldDate, 
+                                          java.time.LocalDateTime newDate, String reason) {
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(fromEmail);
+            message.setTo(toEmail);
+            
+            // Determine if date was postponed or preponed
+            String changeType = newDate.isAfter(oldDate) ? "Postponed" : "Preponed";
+            message.setSubject("Smart e-Waste - Pickup Date " + changeType);
+            
+            // Format dates
+            String oldDateFormatted = oldDate != null ? 
+                oldDate.toLocalDate().toString() + " at " + 
+                oldDate.toLocalTime().toString().substring(0, 5) : "Not set";
+            String newDateFormatted = newDate.toLocalDate().toString() + " at " + 
+                newDate.toLocalTime().toString().substring(0, 5);
+            
+            String emailBody = String.format(
+                "╔════════════════════════════════════════════════════════════════╗\n" +
+                "║        SMART E-WASTE COLLECTION & MANAGEMENT SYSTEM          ║\n" +
+                "║                  PICKUP DATE UPDATED                         ║\n" +
+                "╚════════════════════════════════════════════════════════════════╝\n\n" +
+                "Dear %s,\n\n" +
+                "Your e-waste pickup schedule has been updated by our admin team.\n\n" +
+                "┌─────────────────────────────────────────────────────────────┐\n" +
+                "│ REQUEST DETAILS                                             │\n" +
+                "├─────────────────────────────────────────────────────────────┤\n" +
+                "│ Request ID    : %-45s │\n" +
+                "│ Device Type   : %-45s │\n" +
+                "│ Change Type   : %-45s │\n" +
+                "└─────────────────────────────────────────────────────────────┘\n\n" +
+                "┌─────────────────────────────────────────────────────────────┐\n" +
+                "│ SCHEDULE CHANGES                                            │\n" +
+                "├─────────────────────────────────────────────────────────────┤\n" +
+                "│ Original Date : %-45s │\n" +
+                "│ New Date      : %-45s │\n" +
+                "└─────────────────────────────────────────────────────────────┘\n\n" +
+                "┌─────────────────────────────────────────────────────────────┐\n" +
+                "│ REASON FOR CHANGE                                           │\n" +
+                "├─────────────────────────────────────────────────────────────┤\n" +
+                "│ %s\n" +
+                "└─────────────────────────────────────────────────────────────┘\n\n" +
+                "WHAT'S NEXT?\n" +
+                "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                "✓ Please be available at the pickup address on the new date\n" +
+                "✓ Keep your e-waste items ready for collection\n" +
+                "✓ Track your request status on your dashboard\n" +
+                "✓ Contact us if you have any concerns\n\n" +
+                "View Request Details: %s/dashboard\n\n" +
+                "If you have any questions or concerns about this change, please\n" +
+                "contact our support team or reply to this email.\n\n" +
+                "Thank you for your cooperation!\n\n" +
+                "═══════════════════════════════════════════════════════════════\n" +
+                "Best Regards,\n" +
+                "Smart e-Waste Collection Team\n" +
+                "Making the world greener, one device at a time! 🌱\n" +
+                "═══════════════════════════════════════════════════════════════\n\n" +
+                "This is an automated message. Please do not reply directly to\n" +
+                "this email. For support, visit our website or contact us through\n" +
+                "your dashboard.\n",
+                userName,
+                requestId,
+                deviceType,
+                changeType,
+                oldDateFormatted,
+                newDateFormatted,
+                reason != null && !reason.isEmpty() ? reason : "Administrative scheduling adjustment",
+                appUrl
+            );
+            
+            message.setText(emailBody);
+            mailSender.send(message);
+            
+            System.out.println("Pickup date change email sent successfully to: " + toEmail);
+            
+        } catch (Exception e) {
+            System.err.println("Failed to send pickup date change email: " + e.getMessage());
+        }
+    }
 }

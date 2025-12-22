@@ -34,6 +34,7 @@ public class PickupRequest {
     private String pickupAddress;
     private String remarks;
     private List<String> images; // Image URLs/paths
+    private LocalDateTime pickupDate; // Preferred/Scheduled pickup date
     
     // Request status
     private String status; // PENDING, APPROVED, REJECTED, IN_PROGRESS, RESOLVED

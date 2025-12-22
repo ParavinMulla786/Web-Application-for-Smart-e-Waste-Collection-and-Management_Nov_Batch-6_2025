@@ -102,10 +102,73 @@
   font-weight: 700;
   color: #2C3E50;
   box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.profile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .avatar-text {
   text-transform: uppercase;
+}
+
+/* Profile Image Upload Section */
+.profile-image-upload {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.upload-image-btn,
+.delete-image-btn {
+  width: 100%;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.upload-image-btn {
+  background: #E8DCC8;
+  color: #2C3E50;
+  border: 2px solid #A8C5D8;
+}
+
+.upload-image-btn:hover:not(:disabled) {
+  background: #A8C5D8;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(168, 197, 216, 0.3);
+}
+
+.delete-image-btn {
+  background: transparent;
+  color: #E8DCC8;
+  border: 2px solid #E8DCC8;
+}
+
+.delete-image-btn:hover:not(:disabled) {
+  background: rgba(232, 220, 200, 0.1);
+  color: #ff6b6b;
+  border-color: #ff6b6b;
+}
+
+.upload-image-btn:disabled,
+.delete-image-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 /* Change Avatar Button */

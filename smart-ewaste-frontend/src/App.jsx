@@ -15,8 +15,10 @@ import Dashboard from './components/dashboard/Dashboard';
 import Profile from './components/profile/Profile';
 import SchedulePickup from './components/dashboard/SchedulePickup';
 import MyRequests from './components/dashboard/MyRequests';
+import RequestDetailView from './components/dashboard/RequestDetailView';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import AdminDashboard from './components/admin/AdminDashboard';
+import AdminRequestDetail from './components/admin/AdminRequestDetail';
 import AdminProtectedRoute from './components/admin/AdminProtectedRoute';
 import './styles/App.css';
 
@@ -40,6 +42,15 @@ function App() {
               element={
                 <AdminProtectedRoute>
                   <AdminDashboard />
+                </AdminProtectedRoute>
+              }
+            />
+            
+            <Route
+              path="/admin/request-details/:id"
+              element={
+                <AdminProtectedRoute>
+                  <AdminRequestDetail />
                 </AdminProtectedRoute>
               }
             />
@@ -77,6 +88,15 @@ function App() {
               element={
                 <ProtectedRoute>
                   <MyRequests />
+                </ProtectedRoute>
+              }
+            />
+            
+            <Route
+              path="/request-details/:id"
+              element={
+                <ProtectedRoute>
+                  <RequestDetailView />
                 </ProtectedRoute>
               }
             />

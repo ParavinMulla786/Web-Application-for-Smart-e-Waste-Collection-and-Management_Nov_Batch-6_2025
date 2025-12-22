@@ -112,6 +112,38 @@
   border: 1px solid #A8C5D8;
 }
 
+.image-preview ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0 0;
+}
+
+.image-preview li {
+  padding: 0.25rem 0;
+  color: #A8C5D8;
+}
+
+.upload-status {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  background: rgba(168, 197, 216, 0.1);
+  border-radius: 4px;
+  color: #A8C5D8;
+  font-size: 0.875rem;
+  border: 1px solid #A8C5D8;
+  text-align: center;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
 .form-actions {
   display: flex;
   justify-content: flex-end;

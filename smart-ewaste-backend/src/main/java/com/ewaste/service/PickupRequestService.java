@@ -141,6 +141,46 @@ public class PickupRequestService {
     }
     
     /**
+     * Update pickup date
+     */
+    @Transactional
+    public PickupRequest updatePickupDate(String id, String newDateStr, String reason) {
+        PickupRequest request = getPickupRequestById(id);
+        
+        LocalDateTime oldDate = request.getPickupDate();
+        
+        // Parse ISO 8601 string (with or without timezone)
+        LocalDateTime newDate;
+        try {
+            // Try parsing as Instant first (handles ISO strings with 'Z')
+            newDate = java.time.Instant.parse(newDateStr)
+                    .atZone(java.time.ZoneId.systemDefault())
+                    .toLocalDateTime();
+        } catch (Exception e) {
+            // Fallback to LocalDateTime parsing (for strings without timezone)
+            newDate = LocalDateTime.parse(newDateStr);
+        }
+        
+        request.setPickupDate(newDate);
+        request.setUpdatedAt(LocalDateTime.now());
+        
+        PickupRequest updatedRequest = pickupRequestRepository.save(request);
+        
+        // Send date change email to user
+        emailService.sendPickupDateChangeEmail(
+            request.getUserEmail(),
+            request.getUserName(),
+            request.getId(),
+            request.getDeviceType(),
+            oldDate,
+            newDate,
+            reason
+        );
+        
+        return updatedRequest;
+    }
+    
+    /**
      * Delete a pickup request
      */
     @Transactional

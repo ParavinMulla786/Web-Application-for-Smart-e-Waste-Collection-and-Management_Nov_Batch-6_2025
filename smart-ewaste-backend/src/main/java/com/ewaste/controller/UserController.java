@@ -166,6 +166,7 @@ public class UserController {
             pickupRequest.setPickupAddress(requestDTO.getPickupAddress());
             pickupRequest.setRemarks(requestDTO.getRemarks());
             pickupRequest.setImages(requestDTO.getImages());
+            pickupRequest.setPickupDate(requestDTO.getPickupDate());
             
             PickupRequest createdRequest = pickupRequestService.createPickupRequest(pickupRequest);
             return ResponseEntity.status(HttpStatus.CREATED).body(createdRequest);

@@ -142,6 +142,9 @@ const MyRequests = () => {
                       Last updated: {formatDate(request.updatedAt)}
                     </div>
                   )}
+                  <Link to={`/request-details/${request.id}`} className="btn btn-details">
+                    View Details
+                  </Link>
                 </div>
               </div>
             ))}

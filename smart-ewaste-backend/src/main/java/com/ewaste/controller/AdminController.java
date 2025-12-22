@@ -322,6 +322,23 @@ public class AdminController {
     }
 
     /**
+     * Update pickup request date
+     */
+    @PutMapping("/pickup-requests/{id}/update-date")
+    public ResponseEntity<Map<String, String>> updatePickupRequestDate(
+            @PathVariable String id,
+            @RequestBody Map<String, String> body) {
+        String newDateStr = body.get("pickupDate");
+        String reason = body.get("reason");
+        
+        pickupRequestService.updatePickupDate(id, newDateStr, reason);
+        
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Pickup date updated successfully. User has been notified.");
+        return ResponseEntity.ok(response);
+    }
+
+    /**
      * Delete a pickup request
      */
     @DeleteMapping("/pickup-requests/{id}")

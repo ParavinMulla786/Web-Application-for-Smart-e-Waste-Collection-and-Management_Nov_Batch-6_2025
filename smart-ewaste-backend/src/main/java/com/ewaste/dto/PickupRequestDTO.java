@@ -5,6 +5,7 @@ import lombok.Data;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -35,4 +36,6 @@ public class PickupRequestDTO {
     private String remarks;
     
     private List<String> images;
+    
+    private LocalDateTime pickupDate;
 }

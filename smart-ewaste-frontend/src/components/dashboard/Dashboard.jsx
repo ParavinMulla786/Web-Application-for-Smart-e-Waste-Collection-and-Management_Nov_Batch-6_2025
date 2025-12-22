@@ -37,8 +37,8 @@ const Dashboard = () => {
       // Calculate statistics based on request statuses
       const calculatedStats = {
         totalPickups: requests.length,
-        onHoldPickups: requests.filter(req => req.status === 'ON_HOLD').length,
-        inProgress: requests.filter(req => req.status === 'IN_PROGRESS' || req.status === 'NEW').length,
+        onHoldPickups: requests.filter(req => req.status === 'NEW' || req.status === 'ON_HOLD').length,
+        inProgress: requests.filter(req => req.status === 'IN_PROGRESS').length,
         completedPickups: requests.filter(req => req.status === 'RESOLVED').length
       };
       
@@ -137,7 +137,7 @@ const Dashboard = () => {
             </div>
             <div className="stat-info">
               <h3 className="stat-number">{stats.onHoldPickups}</h3>
-              <p className="stat-label">On Hold</p>
+              <p className="stat-label">New</p>
             </div>
           </div>
 

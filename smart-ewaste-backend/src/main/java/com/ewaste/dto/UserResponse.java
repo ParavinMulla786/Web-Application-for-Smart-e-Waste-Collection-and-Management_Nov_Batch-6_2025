@@ -52,6 +52,11 @@ public class UserResponse {
     private String avatar;
 
     /**
+     * User's profile image URL (S3)
+     */
+    private String profileImageUrl;
+
+    /**
      * User's created date
      */
     private java.time.LocalDateTime createdAt;
@@ -68,6 +73,7 @@ public class UserResponse {
         response.setPhone(user.getPhone());
         response.setAddress(user.getAddress());
         response.setAvatar(user.getAvatar());
+        response.setProfileImageUrl(user.getProfileImageUrl());
         response.setCreatedAt(user.getCreatedAt());
         return response;
     }
